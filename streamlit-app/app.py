@@ -230,11 +230,23 @@ with tab_write:
           document.getElementById("txLog").innerHTML = msg;
         }}
 
+        function getEthereumProvider() {{
+          if (window.ethereum) return window.ethereum;
+          try {{
+            if (window.parent && window.parent.ethereum) return window.parent.ethereum;
+          }} catch (e) {{}}
+          try {{
+            if (window.top && window.top.ethereum) return window.top.ethereum;
+          }} catch (e) {{}}
+          return null;
+        }}
+
         async function getSignerContract() {{
-          if (!window.ethereum) {{
-            throw new Error("MetaMask tidak ditemukan. Pastikan extension MetaMask aktif.");
+          const eth = getEthereumProvider();
+          if (!eth) {{
+            throw new Error("MetaMask tidak ditemukan. Pastikan extension MetaMask aktif di browser.");
           }}
-          const provider = new ethers.BrowserProvider(window.ethereum);
+          const provider = new ethers.BrowserProvider(eth);
           const network = await provider.getNetwork();
           if (Number(network.chainId) !== 11155111) {{
             throw new Error("Jaringan MetaMask bukan Sepolia (11155111). Klik 'Pindah ke Sepolia'.");
@@ -245,26 +257,47 @@ with tab_write:
 
         async function connectWallet() {{
           try {{
-            if (!window.ethereum) throw new Error("MetaMask tidak ditemukan.");
-            const accounts = await window.ethereum.request({{ method: "eth_requestAccounts" }});
-            const chainHex = await window.ethereum.request({{ method: "eth_chainId" }});
+            const eth = getEthereumProvider();
+            if (!eth) throw new Error("MetaMask tidak ditemukan (window.ethereum / parent.ethereum kosong).");
+            const accounts = await eth.request({{ method: "eth_requestAccounts" }});
+            const chainHex = await eth.request({{ method: "eth_chainId" }});
             const chainId = parseInt(chainHex, 16);
             document.getElementById("walletInfo").innerText =
               `Akun: ${{accounts[0]}} | Chain ID: ${{chainId}} ${{chainId === 11155111 ? "(Sepolia OK)" : "(BUKAN Sepolia!)"}}`;
+            log("✅ MetaMask terhubung: " + accounts[0]);
           }} catch (e) {{
-            log("Error: " + (e.message || e));
+            log("❌ Error MetaMask: " + (e.message || e));
           }}
         }}
 
         async function switchToSepolia() {{
           try {{
-            await window.ethereum.request({{
-              method: "wallet_switchEthereumChain",
-              params: [{{ chainId: SEPOLIA_CHAIN_HEX }}]
-            }});
+            const eth = getEthereumProvider();
+            if (!eth) throw new Error("MetaMask tidak ditemukan.");
+            try {{
+              await eth.request({{
+                method: "wallet_switchEthereumChain",
+                params: [{{ chainId: SEPOLIA_CHAIN_HEX }}]
+              }});
+            }} catch (switchError) {{
+              if (switchError.code === 4902) {{
+                await eth.request({{
+                  method: "wallet_addEthereumChain",
+                  params: [{{
+                    chainId: SEPOLIA_CHAIN_HEX,
+                    chainName: "Sepolia test network",
+                    nativeCurrency: {{ name: "SepoliaETH", symbol: "ETH", decimals: 18 }},
+                    rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+                    blockExplorerUrls: ["https://sepolia.etherscan.io"]
+                  }}]
+                }});
+              }} else {{
+                throw switchError;
+              }}
+            }}
             await connectWallet();
           }} catch (e) {{
-            log("Gagal pindah jaringan: " + (e.message || e));
+            log("❌ Gagal pindah jaringan: " + (e.message || e));
           }}
         }}
 
