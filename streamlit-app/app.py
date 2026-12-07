@@ -178,13 +178,53 @@ if (_ethEvents) {
 
 w3, contract, contract_address, abi = init_web3()
 
+try:
+    token_name = contract.functions.name().call()
+    token_symbol = contract.functions.symbol().call()
+    token_label = f"{token_name} ({token_symbol})"
+except Exception:
+    token_label = "RoyaltyHakCipta"
+
 # Bar status Web3.py ringkas di atas UI utama
-col_a, col_b, col_c = st.columns([2, 3, 2])
-col_a.success(f"Web3.py Terhubung • Sepolia (Chain ID: {w3.eth.chain_id})")
+col_a, col_b, col_c = st.columns([3, 3, 2])
+col_a.success(f"Web3.py Terhubung • Sepolia ({w3.eth.chain_id}) • {token_label}")
 col_b.caption(f"Contract: `{contract_address}`")
 col_c.markdown(
     f"[Lihat di Sepolia Etherscan](https://sepolia.etherscan.io/address/{contract_address})"
 )
+
+with st.expander("🔍 Baca Data Kontrak via Web3.py (Server RPC Sepolia)", expanded=False):
+    c_id, c_btn = st.columns([1, 3])
+    q_track_id = c_id.number_input("Track ID", min_value=1, step=1, value=1, key="w3_track_id")
+    if c_btn.button("Baca via Web3.py", key="w3_read_btn"):
+        try:
+            t_id, song_id, judul, _, saldo_wei, status_idx, _ = (
+                contract.functions.getTrackInfo(int(q_track_id)).call()
+            )
+            owner = contract.functions.getOwner(int(q_track_id)).call()
+            nama_p, addr_p = contract.functions.getCreatorInfo(int(q_track_id)).call()
+            dist_p, dist_a, dist_l = contract.functions.getDistributedRoyalty(int(q_track_id)).call()
+            histories = contract.functions.getHistory(int(q_track_id)).call()
+            status_map = {
+                0: "REGISTERED",
+                1: "STREAMING_ACTIVE",
+                2: "ROYALTY_COLLECTED",
+                3: "DISTRIBUTED",
+            }
+            st.write(
+                f"**Track #{t_id}** (`{song_id}`) — **{judul}** | "
+                f"Status: `{status_map.get(status_idx, status_idx)}` | "
+                f"Saldo: `{Web3.from_wei(saldo_wei, 'ether')} ETH`"
+            )
+            st.write(f"Owner NFT: `{owner}` | Pencipta: {nama_p} (`{addr_p}`)")
+            st.write(
+                f"Terdistribusi — Pencipta: `{Web3.from_wei(dist_p, 'ether')} ETH`, "
+                f"Artis: `{Web3.from_wei(dist_a, 'ether')} ETH`, "
+                f"Label: `{Web3.from_wei(dist_l, 'ether')} ETH` | "
+                f"Jumlah Riwayat: `{len(histories)}`"
+            )
+        except Exception as exc:
+            st.warning(f"Track tidak ditemukan atau gagal dibaca: {exc}")
 
 frontend_html = build_frontend_html(contract_address, abi)
 components.html(frontend_html, height=1750, scrolling=True)
