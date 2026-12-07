@@ -3,8 +3,9 @@
 pragma solidity ^0.8.28;
 
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-contract RoyaltyHakCipta is ERC721 {
+contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
 
     constructor() ERC721("Royalty Hak Cipta", "RHC") {}
 
@@ -87,8 +88,8 @@ contract RoyaltyHakCipta is ERC721 {
         string memory _namaPencipta,
         address _pencipta
 
-    ) external {
-
+    ) external nonReentrant {
+        // 1. CHECKS
         require(
             bytes(_songId).length > 0,
             "Song ID tidak boleh kosong"
@@ -109,11 +110,9 @@ contract RoyaltyHakCipta is ERC721 {
             "Alamat pencipta tidak valid"
         );
 
-        // Mint NFT langsung saat lagu didaftarkan.
+        // 2. EFFECTS (ubah semua state dulu)
         uint256 id = nextTokenId;
         nextTokenId++;
-
-        _safeMint(msg.sender, id);
 
         Track storage track = tracks[id];
         track.trackId = id;
@@ -134,6 +133,9 @@ contract RoyaltyHakCipta is ERC721 {
             )
 
         );
+
+        // 3. INTERACTIONS (mint NFT di bagian paling akhir)
+        _safeMint(msg.sender, id);
 
     }
 
@@ -345,7 +347,8 @@ contract RoyaltyHakCipta is ERC721 {
 
     ) 
     
-    external {
+    external nonReentrant {
+        // 1. CHECKS
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -399,6 +402,20 @@ contract RoyaltyHakCipta is ERC721 {
             bagianPencipta -
             bagianArtis;
 
+
+        // SMTChecker: Verifikasi pembagian royalty
+
+        assert(bagianPencipta <= totalRoyalty);
+        assert(bagianArtis <= totalRoyalty);
+        assert(bagianLabel <= totalRoyalty);
+
+        assert(
+            bagianPencipta +
+            bagianArtis +
+            bagianLabel == totalRoyalty
+        );
+
+
         // Catat total royalty yang pernah dialokasikan untuk setiap pihak.
         totalRoyaltyPencipta[_trackId] += bagianPencipta;
         totalRoyaltyArtis[_trackId] += bagianArtis;
@@ -408,10 +425,25 @@ contract RoyaltyHakCipta is ERC721 {
 
         tracks[_trackId].saldoRoyalty = 0;
 
+        // SMTChecker: Saldo harus nol setelah dialokasikan
+        assert(tracks[_trackId].saldoRoyalty == 0);
+
+        // 2. EFFECTS (semua perhitungan, update state, dan history selesai sebelum transfer)
         tracks[_trackId].status =
 
             Status.DISTRIBUTED;
 
+        histories[_trackId].push(
+
+            History(
+                "Royalty didistribusikan",
+                block.timestamp,
+                msg.sender
+            )
+
+        );
+
+        // 3. INTERACTIONS (transfer ETH di paling akhir)
         (bool success1, ) =
 
             payable(pencipta).call{
@@ -449,16 +481,6 @@ contract RoyaltyHakCipta is ERC721 {
         require(
             success3,
             "Gagal mengirim ke label"
-        );
-
-        histories[_trackId].push(
-
-            History(
-                "Royalty didistribusikan",
-                block.timestamp,
-                msg.sender
-            )
-
         );
 
     }
