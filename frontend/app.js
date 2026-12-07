@@ -7,7 +7,7 @@ let walletAddress = null;
 let tracks = [];
 let selectedId = null;
  
-const HARDHAT_CHAIN_ID = 31337n;
+const HARDHAT_CHAIN_ID = 11155111n;
 const ZERO_ADDRESS = "0x0000000000000000000000000000000000000000";
 const MAX_TRACK_SCAN = 200;
  
@@ -115,7 +115,7 @@ async function ensureReady() {
     }
     const network = await provider.getNetwork();
     if (network.chainId !== HARDHAT_CHAIN_ID) {
-        toast("Pindah ke jaringan Hardhat Local (chain 31337).", "error");
+        toast("Pindah ke jaringan Sepolia (chain 11155111).", "error");
         return false;
     }
     return true;
@@ -138,6 +138,32 @@ async function connectWallet() {
         await window.ethereum.request({
             method: "eth_requestAccounts"
         });
+ 
+        // Pindah otomatis ke Sepolia jika belum di Sepolia
+        const currentChainHex = await window.ethereum.request({ method: "eth_chainId" });
+        if (parseInt(currentChainHex, 16) !== 11155111) {
+            try {
+                await window.ethereum.request({
+                    method: "wallet_switchEthereumChain",
+                    params: [{ chainId: "0xaa36a7" }]
+                });
+            } catch (switchError) {
+                if (switchError.code === 4902) {
+                    await window.ethereum.request({
+                        method: "wallet_addEthereumChain",
+                        params: [{
+                            chainId: "0xaa36a7",
+                            chainName: "Sepolia test network",
+                            nativeCurrency: { name: "SepoliaETH", symbol: "ETH", decimals: 18 },
+                            rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+                            blockExplorerUrls: ["https://sepolia.etherscan.io"]
+                        }]
+                    });
+                } else {
+                    throw switchError;
+                }
+            }
+        }
  
         // Membuat provider Ethers.js
         provider = new ethers.BrowserProvider(window.ethereum);
@@ -162,7 +188,7 @@ async function connectWallet() {
         const network = await provider.getNetwork();
         $("networkName").innerText =
             network.chainId === HARDHAT_CHAIN_ID
-                ? "Hardhat Local"
+                ? "Sepolia Testnet"
                 : "Chain " + network.chainId.toString();
  
         statusBlockchain.innerText = "Terhubung";
@@ -171,7 +197,7 @@ async function connectWallet() {
         console.log("Wallet:", walletAddress);
  
         if (network.chainId !== HARDHAT_CHAIN_ID) {
-            toast("Jaringan belum sesuai. Gunakan Hardhat Local (chain 31337).", "error");
+            toast("Jaringan belum sesuai. Gunakan Sepolia (chain 11155111).", "error");
             return;
         }
  

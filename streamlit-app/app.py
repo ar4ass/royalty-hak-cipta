@@ -70,7 +70,7 @@ def build_frontend_html(contract_address: str, abi: list) -> str:
     css = (frontend_dir / "style.css").read_text(encoding="utf-8")
     app_js = (frontend_dir / "app.js").read_text(encoding="utf-8")
 
-    # Sesuaikan app.js agar berjalan di Sepolia (11155111) dan mendukung iframe Streamlit
+    # Sesuaikan app.js agar mendukung iframe Streamlit (parent/top ethereum)
     provider_helper = """
 function getEthereumProvider() {
     if (window.ethereum) return window.ethereum;
@@ -82,86 +82,9 @@ function getEthereumProvider() {
     } catch (e) {}
     return null;
 }
-
-async function ensureSepoliaNetwork(eth) {
-    try {
-        await eth.request({
-            method: "wallet_switchEthereumChain",
-            params: [{ chainId: "0xaa36a7" }]
-        });
-    } catch (switchError) {
-        if (switchError.code === 4902) {
-            await eth.request({
-                method: "wallet_addEthereumChain",
-                params: [{
-                    chainId: "0xaa36a7",
-                    chainName: "Sepolia test network",
-                    nativeCurrency: { name: "SepoliaETH", symbol: "ETH", decimals: 18 },
-                    rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
-                    blockExplorerUrls: ["https://sepolia.etherscan.io"]
-                }]
-            });
-        } else {
-            throw switchError;
-        }
-    }
-}
 """
+    app_js = app_js.replace("window.ethereum", "getEthereumProvider()")
     app_js = provider_helper + "\n" + app_js
-    app_js = app_js.replace("const HARDHAT_CHAIN_ID = 31337n;", "const HARDHAT_CHAIN_ID = 11155111n;")
-    app_js = app_js.replace('"Hardhat Local"', '"Sepolia Testnet"')
-    app_js = app_js.replace(
-        "Pindah ke jaringan Hardhat Local (chain 31337).",
-        "Pindah ke jaringan Sepolia (chain 11155111).",
-    )
-    app_js = app_js.replace(
-        "Jaringan belum sesuai. Gunakan Hardhat Local (chain 31337).",
-        "Jaringan belum sesuai. Gunakan Sepolia (chain 11155111).",
-    )
-    app_js = app_js.replace(
-        """        if (!window.ethereum) {
-            toast("MetaMask belum terpasang.", "error");
-            return;
-        }
-
-        // Meminta pengguna memilih akun
-        await window.ethereum.request({
-            method: "eth_requestAccounts"
-        });
-
-        // Membuat provider Ethers.js
-        provider = new ethers.BrowserProvider(window.ethereum);""",
-        """        const eth = getEthereumProvider();
-        if (!eth) {
-            toast("MetaMask belum terpasang atau terblokir iframe.", "error");
-            return;
-        }
-
-        // Meminta pengguna memilih akun
-        await eth.request({
-            method: "eth_requestAccounts"
-        });
-
-        // Pindah ke Sepolia jika belum di Sepolia
-        const currentChain = await eth.request({ method: "eth_chainId" });
-        if (parseInt(currentChain, 16) !== 11155111) {
-            await ensureSepoliaNetwork(eth);
-        }
-
-        // Membuat provider Ethers.js
-        provider = new ethers.BrowserProvider(eth);""",
-    )
-    app_js = app_js.replace(
-        """if (window.ethereum) {
-    window.ethereum.on("accountsChanged", () => window.location.reload());
-    window.ethereum.on("chainChanged", () => window.location.reload());
-}""",
-        """const _ethEvents = getEthereumProvider();
-if (_ethEvents) {
-    _ethEvents.on("accountsChanged", () => window.location.reload());
-    _ethEvents.on("chainChanged", () => window.location.reload());
-}""",
-    )
 
     contract_js = (
         f"const contractAddress = {json.dumps(contract_address)};\n"
@@ -190,7 +113,8 @@ col_a, col_b, col_c = st.columns([3, 3, 2])
 col_a.success(f"Web3.py Terhubung • Sepolia ({w3.eth.chain_id}) • {token_label}")
 col_b.caption(f"Contract: `{contract_address}`")
 col_c.markdown(
-    f"[Lihat di Sepolia Etherscan](https://sepolia.etherscan.io/address/{contract_address})"
+    f"[Sepolia Etherscan](https://sepolia.etherscan.io/address/{contract_address}) • "
+    "[Buka DApp (GitHub Pages)](https://ar4ass.github.io/royalty-hak-cipta/frontend/)"
 )
 
 with st.expander("🔍 Baca Data Kontrak via Web3.py (Server RPC Sepolia)", expanded=False):
