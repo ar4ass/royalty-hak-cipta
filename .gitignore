@@ -1,9 +1,14 @@
-node_modules
+node_modules/
 .env
+.streamlit/secrets.toml
+**/.streamlit/secrets.toml
+__pycache__/
+*.pyc
 
 # Hardhat files
 /cache
 /artifacts
+artifacts/build-info/
 
 # TypeChain files
 /typechain
