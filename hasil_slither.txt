@@ -1,0 +1,385 @@
+'npx hardhat clean' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+'npx hardhat clean --global' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+'npx hardhat compile --force' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+INFO:Detectors:
+Detector: incorrect-exp
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) has bitwise-xor operator ^ instead of the exponentiation operator **: 
+	 - inverse = (3 * denominator) ^ 2 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#259)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-exponentiation
+INFO:Detectors:
+Detector: divide-before-multiply
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse = (3 * denominator) ^ 2 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#259)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#263)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#264)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#265)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#266)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#267)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#268)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- low = low / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#247)
+	- result = low * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#274)
+Math.invMod(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#317-363) performs a multiplication on the result of a division:
+	- quotient = gcd / remainder (node_modules/@openzeppelin/contracts/utils/math/Math.sol#339)
+	- (gcd,remainder) = (remainder,gcd - remainder * quotient) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#341-348)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+INFO:Detectors:
+Detector: reentrancy-benign
+Reentrancy in RoyaltyHakCipta.distributeFunds(uint256) (contracts/RoyaltyHakCipta.sol#343-464):
+	External calls:
+	- (success1,None) = address(pencipta).call{value: bagianPencipta}() (contracts/RoyaltyHakCipta.sol#415-421)
+	- (success2,None) = address(artis).call{value: bagianArtis}() (contracts/RoyaltyHakCipta.sol#428-434)
+	- (success3,None) = address(label).call{value: bagianLabel}() (contracts/RoyaltyHakCipta.sol#441-447)
+	State variables written after the call(s):
+	- histories[_trackId].push(History(Royalty didistribusikan,block.timestamp,msg.sender)) (contracts/RoyaltyHakCipta.sol#454-462)
+Reentrancy in RoyaltyHakCipta.registerTrack(string,string,string,address) (contracts/RoyaltyHakCipta.sol#84-138):
+	External calls:
+	- _safeMint(msg.sender,id) (contracts/RoyaltyHakCipta.sol#116)
+		- retval = IERC721Receiver(to).onERC721Received(operator,from,tokenId,data) (node_modules/@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol#33-47)
+		- ERC721Utils.checkOnERC721Received(_msgSender(),address(0),to,tokenId,data) (node_modules/@openzeppelin/contracts/token/ERC721/ERC721.sol#289)
+	State variables written after the call(s):
+	- histories[id].push(History(Lagu didaftarkan,block.timestamp,msg.sender)) (contracts/RoyaltyHakCipta.sol#128-136)
+	- participants[id].namaPencipta = _namaPencipta (contracts/RoyaltyHakCipta.sol#126)
+	- participants[id].pencipta = _pencipta (contracts/RoyaltyHakCipta.sol#127)
+	- track.trackId = id (contracts/RoyaltyHakCipta.sol#119)
+	- track.songId = _songId (contracts/RoyaltyHakCipta.sol#120)
+	- track.judulLagu = _judulLagu (contracts/RoyaltyHakCipta.sol#121)
+	- track.royaltyPerPlay = 1000 (contracts/RoyaltyHakCipta.sol#122)
+	- track.saldoRoyalty = 0 (contracts/RoyaltyHakCipta.sol#123)
+	- track.status = Status.REGISTERED (contracts/RoyaltyHakCipta.sol#124)
+	- track.timestamp = block.timestamp (contracts/RoyaltyHakCipta.sol#125)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-3
+INFO:Detectors:
+Detector: timestamp
+RoyaltyHakCipta.setArtist(uint256,string,address) (contracts/RoyaltyHakCipta.sol#144-178) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#151-154)
+RoyaltyHakCipta.setLabel(uint256,string,address) (contracts/RoyaltyHakCipta.sol#184-219) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#192-195)
+RoyaltyHakCipta.setPlatform(uint256,string,address) (contracts/RoyaltyHakCipta.sol#225-260) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#233-236)
+RoyaltyHakCipta.activateStreaming(uint256) (contracts/RoyaltyHakCipta.sol#266-288) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#271-274)
+RoyaltyHakCipta.addRoyalty(uint256) (contracts/RoyaltyHakCipta.sol#294-337) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#301-304)
+RoyaltyHakCipta.distributeFunds(uint256) (contracts/RoyaltyHakCipta.sol#343-464) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#349-352)
+	- require(bool,string)(totalRoyalty > 0,Saldo royalty tidak tersedia) (contracts/RoyaltyHakCipta.sol#386-389)
+	- require(bool,string)(success1,Gagal mengirim ke pencipta) (contracts/RoyaltyHakCipta.sol#423-426)
+	- require(bool,string)(success2,Gagal mengirim ke artis) (contracts/RoyaltyHakCipta.sol#436-439)
+	- require(bool,string)(success3,Gagal mengirim ke label) (contracts/RoyaltyHakCipta.sol#449-452)
+RoyaltyHakCipta.getTrackInfo(uint256) (contracts/RoyaltyHakCipta.sol#470-505) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(track.trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#490-493)
+RoyaltyHakCipta.getCreatorInfo(uint256) (contracts/RoyaltyHakCipta.sol#511-534) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#524-527)
+RoyaltyHakCipta.getArtistInfo(uint256) (contracts/RoyaltyHakCipta.sol#540-563) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#553-556)
+RoyaltyHakCipta.getLabelInfo(uint256) (contracts/RoyaltyHakCipta.sol#569-592) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#582-585)
+RoyaltyHakCipta.getPlatformInfo(uint256) (contracts/RoyaltyHakCipta.sol#598-621) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#611-614)
+RoyaltyHakCipta.getDistributedRoyalty(uint256) (contracts/RoyaltyHakCipta.sol#627-648) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#638-641)
+RoyaltyHakCipta.getHistory(uint256) (contracts/RoyaltyHakCipta.sol#654-670) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(tracks[_trackId].trackId != 0,Track tidak ditemukan) (contracts/RoyaltyHakCipta.sol#664-667)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: assembly
+ERC721Utils.checkOnERC721Received(address,address,address,uint256,bytes) (node_modules/@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol#25-49) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol#43-45)
+Bytes.slice(bytes,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#86-98) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Bytes.sol#93-95)
+Bytes.splice(bytes,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#117-129) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Bytes.sol#123-126)
+Bytes.replace(bytes,uint256,bytes,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#154-172) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Bytes.sol#167-169)
+Bytes.concat(bytes[]) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#183-203) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Bytes.sol#194-196)
+Bytes.toNibbles(bytes) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#210-245) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Bytes.sol#211-244)
+Bytes._unsafeReadBytesOffset(bytes,uint256) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#326-331) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Bytes.sol#328-330)
+Panic.panic(uint256) (node_modules/@openzeppelin/contracts/utils/Panic.sol#50-56) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Panic.sol#51-55)
+Strings.toString(uint256) (node_modules/@openzeppelin/contracts/utils/Strings.sol#42-60) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#47-49)
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#52-54)
+Strings.toChecksumHexString(address) (node_modules/@openzeppelin/contracts/utils/Strings.sol#108-126) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#113-115)
+Strings.escapeJSON(string) (node_modules/@openzeppelin/contracts/utils/Strings.sol#461-505) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#468-470)
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#499-502)
+Strings._unsafeReadBytesOffset(bytes,uint256) (node_modules/@openzeppelin/contracts/utils/Strings.sol#513-518) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#515-517)
+Strings._unsafeWriteBytesOffset(bytes,uint256,bytes1) (node_modules/@openzeppelin/contracts/utils/Strings.sol#526-531) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/Strings.sol#528-530)
+Math.add512(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#25-30) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#26-29)
+Math.mul512(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#37-46) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#41-45)
+Math.tryMul(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#73-84) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#76-80)
+Math.tryDiv(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#89-97) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#92-95)
+Math.tryMod(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#102-110) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#105-108)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#229-236)
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#242-251)
+Math.tryModExp(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#411-435) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#413-434)
+Math.tryModExp(bytes,bytes,bytes) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#451-473) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#463-472)
+Math._zeroBytes(bytes) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#478-490) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#482-484)
+Math.log2(uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#619-658) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/Math.sol#655-657)
+SafeCast.toUint(bool) (node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol#1157-1161) uses assembly
+	- INLINE ASM (node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol#1158-1160)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#assembly-usage
+INFO:Detectors:
+Detector: pragma
+7 different versions of Solidity are used:
+	- Version constraint >=0.8.4 is used by:
+		->=0.8.4 (node_modules/@openzeppelin/contracts/interfaces/draft-IERC6093.sol#4)
+	- Version constraint ^0.8.24 is used by:
+		-^0.8.24 (node_modules/@openzeppelin/contracts/token/ERC721/ERC721.sol#4)
+		-^0.8.24 (node_modules/@openzeppelin/contracts/utils/Bytes.sol#4)
+		-^0.8.24 (node_modules/@openzeppelin/contracts/utils/Strings.sol#4)
+	- Version constraint >=0.6.2 is used by:
+		->=0.6.2 (node_modules/@openzeppelin/contracts/token/ERC721/IERC721.sol#4)
+		->=0.6.2 (node_modules/@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol#4)
+	- Version constraint >=0.5.0 is used by:
+		->=0.5.0 (node_modules/@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol#4)
+	- Version constraint ^0.8.20 is used by:
+		-^0.8.20 (node_modules/@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Context.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/Panic.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/introspection/ERC165.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#4)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol#5)
+		-^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/SignedMath.sol#4)
+	- Version constraint >=0.4.16 is used by:
+		->=0.4.16 (node_modules/@openzeppelin/contracts/utils/introspection/IERC165.sol#4)
+	- Version constraint ^0.8.28 is used by:
+		-^0.8.28 (contracts/RoyaltyHakCipta.sol#3)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#different-pragma-directives-are-used
+INFO:Detectors:
+Detector: solc-version
+Version constraint >=0.8.4 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess
+	- AbiReencodingHeadOverflowWithStaticArrayCleanup
+	- DirtyBytesArrayToStorage
+	- DataLocationChangeInInternalOverride
+	- NestedCalldataArrayAbiReencodingSizeValidation
+	- SignedImmutables.
+It is used by:
+	- >=0.8.4 (node_modules/@openzeppelin/contracts/interfaces/draft-IERC6093.sol#4)
+Version constraint >=0.6.2 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- MissingSideEffectsOnSelectorAccess
+	- AbiReencodingHeadOverflowWithStaticArrayCleanup
+	- DirtyBytesArrayToStorage
+	- NestedCalldataArrayAbiReencodingSizeValidation
+	- ABIDecodeTwoDimensionalArrayMemory
+	- KeccakCaching
+	- EmptyByteArrayCopy
+	- DynamicArrayCleanup
+	- MissingEscapingInFormatting
+	- ArraySliceDynamicallyEncodedBaseType
+	- ImplicitConstructorCallvalueCheck
+	- TupleAssignmentMultiStackSlotComponents
+	- MemoryArrayCreationOverflow.
+It is used by:
+	- >=0.6.2 (node_modules/@openzeppelin/contracts/token/ERC721/IERC721.sol#4)
+	- >=0.6.2 (node_modules/@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol#4)
+Version constraint >=0.5.0 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- DirtyBytesArrayToStorage
+	- ABIDecodeTwoDimensionalArrayMemory
+	- KeccakCaching
+	- EmptyByteArrayCopy
+	- DynamicArrayCleanup
+	- ImplicitConstructorCallvalueCheck
+	- TupleAssignmentMultiStackSlotComponents
+	- MemoryArrayCreationOverflow
+	- privateCanBeOverridden
+	- SignedArrayStorageCopy
+	- ABIEncoderV2StorageArrayWithMultiSlotElement
+	- DynamicConstructorArgumentsClippedABIV2
+	- UninitializedFunctionPointerInConstructor
+	- IncorrectEventSignatureInLibraries
+	- ABIEncoderV2PackedStorage.
+It is used by:
+	- >=0.5.0 (node_modules/@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol#4)
+Version constraint ^0.8.20 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- VerbatimInvalidDeduplication
+	- FullInlinerNonExpressionSplitArgumentEvaluationOrder
+	- MissingSideEffectsOnSelectorAccess.
+It is used by:
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/token/ERC721/utils/ERC721Utils.sol#4)
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/utils/Context.sol#4)
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/utils/Panic.sol#4)
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/utils/introspection/ERC165.sol#4)
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#4)
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol#5)
+	- ^0.8.20 (node_modules/@openzeppelin/contracts/utils/math/SignedMath.sol#4)
+Version constraint >=0.4.16 contains known severe issues (https://solidity.readthedocs.io/en/latest/bugs.html)
+	- DirtyBytesArrayToStorage
+	- ABIDecodeTwoDimensionalArrayMemory
+	- KeccakCaching
+	- EmptyByteArrayCopy
+	- DynamicArrayCleanup
+	- ImplicitConstructorCallvalueCheck
+	- TupleAssignmentMultiStackSlotComponents
+	- MemoryArrayCreationOverflow
+	- privateCanBeOverridden
+	- SignedArrayStorageCopy
+	- ABIEncoderV2StorageArrayWithMultiSlotElement
+	- DynamicConstructorArgumentsClippedABIV2
+	- UninitializedFunctionPointerInConstructor_0.4.x
+	- IncorrectEventSignatureInLibraries_0.4.x
+	- ExpExponentCleanup
+	- NestedArrayFunctionCallDecoder
+	- ZeroFunctionSelector.
+It is used by:
+	- >=0.4.16 (node_modules/@openzeppelin/contracts/utils/introspection/IERC165.sol#4)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-versions-of-solidity
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in RoyaltyHakCipta.distributeFunds(uint256) (contracts/RoyaltyHakCipta.sol#343-464):
+	- (success1,None) = address(pencipta).call{value: bagianPencipta}() (contracts/RoyaltyHakCipta.sol#415-421)
+	- (success2,None) = address(artis).call{value: bagianArtis}() (contracts/RoyaltyHakCipta.sol#428-434)
+	- (success3,None) = address(label).call{value: bagianLabel}() (contracts/RoyaltyHakCipta.sol#441-447)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: naming-convention
+Parameter RoyaltyHakCipta.registerTrack(string,string,string,address)._songId (contracts/RoyaltyHakCipta.sol#85) is not in mixedCase
+Parameter RoyaltyHakCipta.registerTrack(string,string,string,address)._judulLagu (contracts/RoyaltyHakCipta.sol#86) is not in mixedCase
+Parameter RoyaltyHakCipta.registerTrack(string,string,string,address)._namaPencipta (contracts/RoyaltyHakCipta.sol#87) is not in mixedCase
+Parameter RoyaltyHakCipta.registerTrack(string,string,string,address)._pencipta (contracts/RoyaltyHakCipta.sol#88) is not in mixedCase
+Parameter RoyaltyHakCipta.setArtist(uint256,string,address)._trackId (contracts/RoyaltyHakCipta.sol#145) is not in mixedCase
+Parameter RoyaltyHakCipta.setArtist(uint256,string,address)._namaArtis (contracts/RoyaltyHakCipta.sol#146) is not in mixedCase
+Parameter RoyaltyHakCipta.setArtist(uint256,string,address)._artis (contracts/RoyaltyHakCipta.sol#147) is not in mixedCase
+Parameter RoyaltyHakCipta.setLabel(uint256,string,address)._trackId (contracts/RoyaltyHakCipta.sol#185) is not in mixedCase
+Parameter RoyaltyHakCipta.setLabel(uint256,string,address)._namaLabel (contracts/RoyaltyHakCipta.sol#186) is not in mixedCase
+Parameter RoyaltyHakCipta.setLabel(uint256,string,address)._label (contracts/RoyaltyHakCipta.sol#187) is not in mixedCase
+Parameter RoyaltyHakCipta.setPlatform(uint256,string,address)._trackId (contracts/RoyaltyHakCipta.sol#226) is not in mixedCase
+Parameter RoyaltyHakCipta.setPlatform(uint256,string,address)._namaPlatform (contracts/RoyaltyHakCipta.sol#227) is not in mixedCase
+Parameter RoyaltyHakCipta.setPlatform(uint256,string,address)._platform (contracts/RoyaltyHakCipta.sol#228) is not in mixedCase
+Parameter RoyaltyHakCipta.activateStreaming(uint256)._trackId (contracts/RoyaltyHakCipta.sol#267) is not in mixedCase
+Parameter RoyaltyHakCipta.addRoyalty(uint256)._trackId (contracts/RoyaltyHakCipta.sol#295) is not in mixedCase
+Parameter RoyaltyHakCipta.distributeFunds(uint256)._trackId (contracts/RoyaltyHakCipta.sol#344) is not in mixedCase
+Parameter RoyaltyHakCipta.getTrackInfo(uint256)._trackId (contracts/RoyaltyHakCipta.sol#471) is not in mixedCase
+Parameter RoyaltyHakCipta.getCreatorInfo(uint256)._trackId (contracts/RoyaltyHakCipta.sol#512) is not in mixedCase
+Parameter RoyaltyHakCipta.getArtistInfo(uint256)._trackId (contracts/RoyaltyHakCipta.sol#541) is not in mixedCase
+Parameter RoyaltyHakCipta.getLabelInfo(uint256)._trackId (contracts/RoyaltyHakCipta.sol#570) is not in mixedCase
+Parameter RoyaltyHakCipta.getPlatformInfo(uint256)._trackId (contracts/RoyaltyHakCipta.sol#599) is not in mixedCase
+Parameter RoyaltyHakCipta.getDistributedRoyalty(uint256)._trackId (contracts/RoyaltyHakCipta.sol#628) is not in mixedCase
+Parameter RoyaltyHakCipta.getHistory(uint256)._trackId (contracts/RoyaltyHakCipta.sol#655) is not in mixedCase
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#conformance-to-solidity-naming-conventions
+INFO:Detectors:
+Detector: too-many-digits
+Bytes.toNibbles(bytes) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#210-245) uses literals with too many digits:
+	- chunk_toNibbles_asm_0 = 0x0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff & chunk_toNibbles_asm_0 << 64 | chunk_toNibbles_asm_0 (node_modules/@openzeppelin/contracts/utils/Bytes.sol#222-225)
+Bytes.toNibbles(bytes) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#210-245) uses literals with too many digits:
+	- chunk_toNibbles_asm_0 = 0x00000000ffffffff00000000ffffffff00000000ffffffff00000000ffffffff & chunk_toNibbles_asm_0 << 32 | chunk_toNibbles_asm_0 (node_modules/@openzeppelin/contracts/utils/Bytes.sol#226-229)
+Bytes.reverseBytes32(bytes32) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#258-272) uses literals with too many digits:
+	- value = ((value >> 32) & 0x00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF) | ((value & 0x00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF00000000FFFFFFFF) << 32) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#265-267)
+Bytes.reverseBytes32(bytes32) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#258-272) uses literals with too many digits:
+	- value = ((value >> 64) & 0x0000000000000000FFFFFFFFFFFFFFFF0000000000000000FFFFFFFFFFFFFFFF) | ((value & 0x0000000000000000FFFFFFFFFFFFFFFF0000000000000000FFFFFFFFFFFFFFFF) << 64) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#268-270)
+Bytes.reverseBytes16(bytes16) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#275-286) uses literals with too many digits:
+	- value = ((value & 0xFFFFFFFF00000000FFFFFFFF00000000) >> 32) | ((value & 0x00000000FFFFFFFF00000000FFFFFFFF) << 32) (node_modules/@openzeppelin/contracts/utils/Bytes.sol#282-284)
+Math.log2(uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#619-658) uses literals with too many digits:
+	- r = r | byte(uint256,uint256)(x >> r,0x0000010102020202030303030303030300000000000000000000000000000000) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#656)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#too-many-digits
+INFO:Slither:. analyzed (18 contracts with 102 detectors), 85 result(s) found
+'npx hardhat clean' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+'npx hardhat clean --global' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+'npx hardhat compile --force' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+INFO:Printers:
+Compiled with Builder
+Total number of contracts in source files: 1
+Number of contracts in dependencies: 17
+Source lines of code (SLOC) in source files: 442
+Source lines of code (SLOC) in dependencies: 1566
+Number of  assembly lines: 0
+Number of optimization issues: 0
+Number of informational issues: 60
+Number of low issues: 15
+Number of medium issues: 9
+Number of high issues: 1
+
+Use: Openzeppelin-ERC721
+ERCs: ERC721, ERC165
+
++-----------------+-------------+---------------+------------+--------------+-------------+
+| Name            | # functions | ERCS          | ERC20 info | Complex code | Features    |
++-----------------+-------------+---------------+------------+--------------+-------------+
+| RoyaltyHakCipta | 66          | ERC165,ERC721 |            | No           | Receive ETH |
+|                 |             |               |            |              | Send ETH    |
++-----------------+-------------+---------------+------------+--------------+-------------+
+INFO:Slither:. analyzed (18 contracts)
+'npx hardhat clean' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+'npx hardhat clean --global' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+'npx hardhat compile --force' running (wd: D:\Code blockchain\Royalti Blockchain\royalty-hak-cipta123)
+INFO:Detectors:
+Detector: incorrect-exp
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) has bitwise-xor operator ^ instead of the exponentiation operator **: 
+	 - inverse = (3 * denominator) ^ 2 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#259)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#incorrect-exponentiation
+INFO:Detectors:
+Detector: divide-before-multiply
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse = (3 * denominator) ^ 2 (node_modules/@openzeppelin/contracts/utils/math/Math.sol#259)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#263)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#264)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#265)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#266)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#267)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- denominator = denominator / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#244)
+	- inverse *= 2 - denominator * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#268)
+Math.mulDiv(uint256,uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#206-277) performs a multiplication on the result of a division:
+	- low = low / twos (node_modules/@openzeppelin/contracts/utils/math/Math.sol#247)
+	- result = low * inverse (node_modules/@openzeppelin/contracts/utils/math/Math.sol#274)
+Math.invMod(uint256,uint256) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#317-363) performs a multiplication on the result of a division:
+	- quotient = gcd / remainder (node_modules/@openzeppelin/contracts/utils/math/Math.sol#339)
+	- (gcd,remainder) = (remainder,gcd - remainder * quotient) (node_modules/@openzeppelin/contracts/utils/math/Math.sol#341-348)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#divide-before-multiply
+INFO:Slither:. analyzed (18 contracts with 64 detectors), 10 result(s) found

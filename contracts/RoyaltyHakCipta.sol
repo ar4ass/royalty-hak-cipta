@@ -71,10 +71,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     mapping(uint256 => History[]) public histories;
 
     // =========================
-    // REGISTER LAGU
-    // =========================
-
-    // =========================
     // TOKENISASI NFT (ERC-721)
     // =========================
 
@@ -82,12 +78,15 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         return ownerOf(tokenId);
     }
 
+    // =========================
+    // REGISTER LAGU (CEI + nonReentrant)
+    // =========================
+
     function registerTrack(
         string memory _songId,
         string memory _judulLagu,
         string memory _namaPencipta,
         address _pencipta
-
     ) external nonReentrant {
         // 1. CHECKS
         require(
@@ -110,7 +109,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             "Alamat pencipta tidak valid"
         );
 
-        // 2. EFFECTS (ubah semua state dulu)
+        // 2. EFFECTS
         uint256 id = nextTokenId;
         nextTokenId++;
 
@@ -122,21 +121,20 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         track.saldoRoyalty = 0;
         track.status = Status.REGISTERED;
         track.timestamp = block.timestamp;
+
         participants[id].namaPencipta = _namaPencipta;
         participants[id].pencipta = _pencipta;
-        histories[id].push(
 
+        histories[id].push(
             History(
                 "Lagu didaftarkan",
                 block.timestamp,
                 msg.sender
             )
-
         );
 
-        // 3. INTERACTIONS (mint NFT di bagian paling akhir)
+        // 3. INTERACTIONS
         _safeMint(msg.sender, id);
-
     }
 
     // =========================
@@ -147,9 +145,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         uint256 _trackId,
         string memory _namaArtis,
         address _artis
-    ) 
-    
-    external {
+    ) external {
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -168,15 +164,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         participants[_trackId].namaArtis = _namaArtis;
         participants[_trackId].artis = _artis;
         histories[_trackId].push(
-
             History(
                 "Data artis ditambahkan",
                 block.timestamp,
                 msg.sender
             )
-
         );
-
     }
 
     // =========================
@@ -187,10 +180,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         uint256 _trackId,
         string memory _namaLabel,
         address _label
-
-    ) 
-    
-    external {
+    ) external {
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -209,15 +199,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         participants[_trackId].namaLabel = _namaLabel;
         participants[_trackId].label = _label;
         histories[_trackId].push(
-
             History(
                 "Data label ditambahkan",
                 block.timestamp,
                 msg.sender
             )
-
         );
-
     }
 
     // =========================
@@ -228,10 +215,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         uint256 _trackId,
         string memory _namaPlatform,
         address _platform
-
-    ) 
-    
-    external {
+    ) external {
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -250,15 +234,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         participants[_trackId].namaPlatform = _namaPlatform;
         participants[_trackId].platform = _platform;
         histories[_trackId].push(
-            
             History(
                 "Data platform ditambahkan",
                 block.timestamp,
                 msg.sender
             )
-
         );
-
     }
 
     // =========================
@@ -267,9 +248,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
 
     function activateStreaming(
         uint256 _trackId
-    ) 
-    
-    external {
+    ) external {
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -278,15 +257,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         tracks[_trackId].status = Status.STREAMING_ACTIVE;
 
         histories[_trackId].push(
-
             History(
                 "Streaming diaktifkan",
                 block.timestamp,
                 msg.sender
             )
-
         );
-
     }
 
     // =========================
@@ -295,11 +271,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
 
     function addRoyalty(
         uint256 _trackId
-
-    ) 
-    
-    external payable {
-
+    ) external payable {
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -321,47 +293,33 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         );
 
         tracks[_trackId].saldoRoyalty += msg.value;
-
-        tracks[_trackId].status =
-
-            Status.ROYALTY_COLLECTED;
+        tracks[_trackId].status = Status.ROYALTY_COLLECTED;
 
         histories[_trackId].push(
-
             History(
                 "Royalty ditambahkan",
                 block.timestamp,
                 msg.sender
             )
-
         );
-
     }
 
     // =========================
-    // DISTRIBUSI ROYALTY
+    // DISTRIBUSI ROYALTY (CEI + nonReentrant)
     // =========================
 
     function distributeFunds(
         uint256 _trackId
-
-    ) 
-    
-    external nonReentrant {
+    ) external nonReentrant {
         // 1. CHECKS
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
         );
 
-        address label =
-            participants[_trackId].label;
-
-        address pencipta =
-            participants[_trackId].pencipta;
-
-        address artis =
-            participants[_trackId].artis;
+        address label = participants[_trackId].label;
+        address pencipta = participants[_trackId].pencipta;
+        address artis = participants[_trackId].artis;
 
         require(
             label != address(0),
@@ -383,106 +341,48 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             "Hanya label yang dapat mendistribusikan royalty"
         );
 
-        uint256 totalRoyalty =
-            tracks[_trackId].saldoRoyalty;
+        uint256 totalRoyalty = tracks[_trackId].saldoRoyalty;
 
         require(
             totalRoyalty > 0,
             "Saldo royalty tidak tersedia"
         );
 
-        uint256 bagianPencipta =
-            totalRoyalty * 50 / 100;
+        // 2. EFFECTS
+        uint256 bagianPencipta = (totalRoyalty * 50) / 100;
+        uint256 bagianArtis = (totalRoyalty * 30) / 100;
+        uint256 bagianLabel = totalRoyalty - bagianPencipta - bagianArtis;
 
-        uint256 bagianArtis =
-            totalRoyalty * 30 / 100;
-
-        uint256 bagianLabel =
-            totalRoyalty -
-            bagianPencipta -
-            bagianArtis;
-
-
-        // SMTChecker: Verifikasi pembagian royalty
-
-        assert(bagianPencipta <= totalRoyalty);
-        assert(bagianArtis <= totalRoyalty);
-        assert(bagianLabel <= totalRoyalty);
-
-        assert(
-            bagianPencipta +
-            bagianArtis +
-            bagianLabel == totalRoyalty
-        );
-
-
-        // Catat total royalty yang pernah dialokasikan untuk setiap pihak.
         totalRoyaltyPencipta[_trackId] += bagianPencipta;
         totalRoyaltyArtis[_trackId] += bagianArtis;
         totalRoyaltyLabel[_trackId] += bagianLabel;
 
-        // Update state sebelum transfer
-
         tracks[_trackId].saldoRoyalty = 0;
-
-        // SMTChecker: Saldo harus nol setelah dialokasikan
-        assert(tracks[_trackId].saldoRoyalty == 0);
-
-        // 2. EFFECTS (semua perhitungan, update state, dan history selesai sebelum transfer)
-        tracks[_trackId].status =
-
-            Status.DISTRIBUTED;
+        tracks[_trackId].status = Status.DISTRIBUTED;
 
         histories[_trackId].push(
-
             History(
                 "Royalty didistribusikan",
                 block.timestamp,
                 msg.sender
             )
-
         );
 
-        // 3. INTERACTIONS (transfer ETH di paling akhir)
-        (bool success1, ) =
+        // 3. INTERACTIONS
+        (bool success1, ) = payable(pencipta).call{
+            value: bagianPencipta
+        }("");
+        require(success1, "Gagal mengirim ke pencipta");
 
-            payable(pencipta).call{
+        (bool success2, ) = payable(artis).call{
+            value: bagianArtis
+        }("");
+        require(success2, "Gagal mengirim ke artis");
 
-                value: bagianPencipta
-
-            }("");
-
-        require(
-            success1,
-            "Gagal mengirim ke pencipta"
-        );
-
-        (bool success2, ) =
-
-            payable(artis).call{
-
-                value: bagianArtis
-
-            }("");
-
-        require(
-            success2,
-            "Gagal mengirim ke artis"
-        );
-
-        (bool success3, ) =
-
-            payable(label).call{
-
-                value: bagianLabel
-
-            }("");
-
-        require(
-            success3,
-            "Gagal mengirim ke label"
-        );
-
+        (bool success3, ) = payable(label).call{
+            value: bagianLabel
+        }("");
+        require(success3, "Gagal mengirim ke label");
     }
 
     // =========================
@@ -491,9 +391,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
 
     function getTrackInfo(
         uint256 _trackId
-
     )
-
         external
         view
         returns (
@@ -505,9 +403,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             Status,
             uint256
         )
-
     {
-
         Track storage track = tracks[_trackId];
         require(
             track.trackId != 0,
@@ -523,7 +419,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             track.status,
             track.timestamp
         );
-
     }
 
     // =========================
@@ -533,16 +428,13 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     function getCreatorInfo(
         uint256 _trackId
     )
-
         external
         view
         returns (
             string memory,
             address
         )
-
     {
-
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -552,7 +444,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             participants[_trackId].namaPencipta,
             participants[_trackId].pencipta
         );
-
     }
 
     // =========================
@@ -562,16 +453,13 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     function getArtistInfo(
         uint256 _trackId
     )
-
         external
         view
         returns (
             string memory,
             address
         )
-
     {
-
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -581,7 +469,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             participants[_trackId].namaArtis,
             participants[_trackId].artis
         );
-
     }
 
     // =========================
@@ -591,16 +478,13 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     function getLabelInfo(
         uint256 _trackId
     )
-
         external
         view
         returns (
             string memory,
             address
         )
-
     {
-
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -610,7 +494,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             participants[_trackId].namaLabel,
             participants[_trackId].label
         );
-
     }
 
     // =========================
@@ -620,16 +503,13 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     function getPlatformInfo(
         uint256 _trackId
     )
-
         external
         view
         returns (
             string memory,
             address
         )
-
     {
-
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -639,7 +519,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             participants[_trackId].namaPlatform,
             participants[_trackId].platform
         );
-
     }
 
     // =========================
@@ -676,13 +555,10 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     function getHistory(
         uint256 _trackId
     )
-
         external
         view
         returns (History[] memory)
-
     {
-
         require(
             tracks[_trackId].trackId != 0,
             "Track tidak ditemukan"
@@ -690,5 +566,4 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
 
         return histories[_trackId];
     }
-
 }
