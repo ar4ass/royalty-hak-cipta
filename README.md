@@ -1,160 +1,205 @@
 # RoyaltyChain – Sistem Manajemen Royalti Hak Cipta Musik
 
-RoyaltyChain adalah prototipe aplikasi berbasis blockchain untuk mencatat data lagu sebagai NFT dan mengelola penyetoran serta pembagian royalti musik melalui smart contract. Project ini dibuat untuk pembelajaran dan demonstrasi menggunakan blockchain lokal Hardhat.
+RoyaltyChain adalah prototipe DApp berbasis blockchain Ethereum untuk mencatat data lagu sebagai NFT (ERC-721) serta mengelola penyetoran dan pembagian royalti musik secara transparan melalui smart contract. Project ini mendukung jaringan **Ethereum Sepolia Testnet** maupun **Hardhat Local**, serta dilengkapi antarmuka **Streamlit DApp (Web3.py)**, **Frontend Web (HTML/CSS/JS + Ethers.js v6)**, pengujian keamanan, dan analisis statis.
 
-> **Status project:** distribusi royalti pada versi saat ini masih dilakukan secara manual melalui tombol **Distribusikan** di frontend. Otomatisasi distribusi bulanan belum diimplementasikan.
+> **Status project:** distribusi royalti pada versi saat ini dipicu secara manual oleh akun **Label** melalui tombol **Distribusikan**. Otomatisasi distribusi berkala (scheduler) belum diimplementasikan.
 
 ## Fitur
 
-- **Registrasi lagu:** menyimpan ID lagu, judul, nama pencipta, dan alamat wallet pencipta.
-- **Tokenisasi NFT:** setiap lagu yang berhasil didaftarkan akan dibuatkan NFT dengan standar ERC-721.
-- **Pengaturan pihak terkait:** menetapkan nama dan alamat wallet artis, label, serta platform.
+- **Registrasi lagu & Tokenisasi NFT (ERC-721):** menyimpan ID lagu, judul, nama pencipta, dan alamat wallet pencipta sekaligus mencetak NFT standar ERC-721 (`Royalty Hak Cipta` / `RHC`).
+- **Pengaturan pihak terkait:** menetapkan nama dan alamat wallet artis, label, serta platform streaming.
 - **Aktivasi streaming:** mengubah status lagu menjadi streaming aktif.
-- **Penyetoran royalti:** wallet yang ditetapkan sebagai platform dapat menyetorkan ETH ke saldo royalti lagu.
-- **Distribusi royalti:** wallet yang ditetapkan sebagai label dapat menjalankan pembagian saldo royalti.
-- **Dashboard dan riwayat:** menampilkan daftar lagu, status, saldo royalti, pihak terkait, hasil distribusi, dan riwayat aktivitas.
+- **Penyetoran royalti:** wallet yang ditetapkan sebagai **Platform** dapat menyetorkan ETH ke saldo royalti lagu.
+- **Distribusi royalti otomatis berbasis persentase:** wallet **Label** mendistribusikan saldo royalti ke pencipta (50%), artis (30%), dan label (20%) menggunakan pola **Checks-Effects-Interactions (CEI)** dan **ReentrancyGuard**.
+- **Dashboard & riwayat aktivitas:** menampilkan daftar lagu, status, saldo royalti, pihak terkait, total royalti terdistribusi, dan riwayat aktivitas on-chain.
+- **Streamlit DApp + Inspektor On-Chain:** membaca data kontrak dari Sepolia melalui `Web3.py`, terintegrasi dengan MetaMask, serta menyediakan pemeriksa **Transaction Receipt** dan log **Event Transfer NFT (ERC-721)**.
 
 ## Teknologi yang digunakan
 
-- **Solidity** – bahasa pemrograman smart contract.
-- **Hardhat** – pengembangan, kompilasi, deployment, dan blockchain lokal.
-- **OpenZeppelin ERC-721** – implementasi standar NFT.
-- **Ethers.js v6** – menghubungkan frontend dengan wallet dan smart contract.
-- **MetaMask** – wallet untuk menandatangani transaksi.
-- **HTML, CSS, JavaScript** – membangun antarmuka aplikasi.
-- **Live Server** – menjalankan frontend secara lokal.
+- **Solidity `0.8.28` (`cancun`)** – bahasa pemrograman smart contract.
+- **Hardhat** – kompilasi, pengujian, deployment, dan node blockchain lokal.
+- **OpenZeppelin Contracts v5 (`ERC721`, `ReentrancyGuard`)** – standar NFT dan proteksi reentrancy.
+- **Ethereum Sepolia Testnet** – jaringan testnet publik (Chain ID `11155111`).
+- **Streamlit & Web3.py** – antarmuka DApp Python sekaligus pembacaan data/event on-chain dari sisi server.
+- **Ethers.js v6 & MetaMask** – koneksi wallet dan penandatanganan transaksi dari browser.
+- **HTML, CSS, JavaScript** – antarmuka frontend web statis.
+- **Slither & SMTChecker** – analisis keamanan statis smart contract.
 
 ## Struktur folder
 
 ```text
 royalty-hak-cipta/
+├── .devcontainer/
+│   └── devcontainer.json
 ├── contracts/
-│   └── RoyaltyHakCipta.sol
+│   ├── RoyaltyHakCipta.sol
+│   └── attackRoyalty.sol
 ├── scripts/
-│   └── deploy.js
+│   ├── deploy.js
+│   └── interaksi.js
+├── test/
+│   ├── RoyaltyHakCipta.test.js
+│   ├── tes2Royalty.js
+│   └── audit-kelompok.js
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   ├── app.js
 │   └── contract.js
+├── streamlit-app/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── .streamlit/
+│   │   └── secrets.toml.example
+│   └── contracts/
+│       └── RoyaltyHakCipta.json
+├── hasil_slither.txt
+├── hasil_smtchecker.txt
 ├── hardhat.config.js
 ├── package.json
-├── package-lock.json
 └── README.md
 ```
 
-Nama atau susunan file dapat berbeda apabila struktur repository telah diubah.
-
 ## Persyaratan
 
-Sebelum menjalankan project, siapkan:
+1. **Node.js** dan **npm** (untuk Hardhat & pengujian smart contract).
+2. **Python 3.10+** dan **pip** (untuk menjalankan Streamlit DApp).
+3. **Git**.
+4. **MetaMask** pada browser (dengan saldo **Sepolia ETH** untuk pengujian di testnet).
+5. **Visual Studio Code** (opsional: ekstensi **Live Server** untuk frontend statis).
 
-1. Node.js dan npm.
-2. Git.
-3. MetaMask pada browser.
-4. Visual Studio Code.
-5. Ekstensi **Live Server** di Visual Studio Code.
+## Instalasi & Menjalankan Project
 
-## Instalasi
-
-### 1. Clone repository
+### 1. Clone repository & install dependency Node.js
 
 ```bash
-git clone URL_REPOSITORY
+git clone https://github.com/ar4ass/royalty-hak-cipta.git
 cd royalty-hak-cipta
-```
-
-Ganti `URL_REPOSITORY` dengan URL repository GitHub project ini.
-
-### 2. Install dependency
-
-```bash
 npm install
 ```
 
-### 3. Jalankan blockchain lokal
-
-Buka terminal pertama pada folder utama project, lalu jalankan:
-
-```bash
-npx hardhat node
-```
-
-Hardhat akan menjalankan node lokal pada alamat RPC `http://127.0.0.1:8545` dan menampilkan beberapa akun pengujian beserta private key dan saldo ETH.
-
-**Biarkan terminal ini tetap berjalan** selama aplikasi digunakan.
-
-### 4. Compile smart contract
-
-Buka terminal kedua pada folder utama project, kemudian jalankan:
+### 2. Compile smart contract
 
 ```bash
 npx hardhat compile
 ```
 
-Perintah ini mengompilasi `contracts/RoyaltyHakCipta.sol`. Jika berhasil, Hardhat akan membuat artifact kompilasi di folder `artifacts/`.
+Hasil kompilasi (ABI dan bytecode) akan dibuat di folder `artifacts/`.
 
-### 5. Deploy smart contract
+### 3. Deploy smart contract
 
-Masih dari terminal kedua, jalankan:
+#### Opsi A – Deploy ke Ethereum Sepolia Testnet
+
+Buat file `.env` di root project:
+
+```env
+SEPOLIA_RPC_URL=https://eth-sepolia.g.alchemy.com/v2/API_KEY_ANDA
+DEPLOYER_PRIVATE_KEY=0xPRIVATE_KEY_WALLET_SEPOLIA_ANDA
+```
+
+Jalankan deployment ke Sepolia:
+
+```bash
+npx hardhat run scripts/deploy.js --network sepolia
+```
+
+> Alamat kontrak Sepolia yang terkonfigurasi saat ini di `frontend/contract.js`:
+> `0x794Abd909479ABB7628b77D0ae1ee00aC9987dc0`
+
+#### Opsi B – Deploy ke Hardhat Local
+
+Buka terminal pertama dan jalankan node lokal:
+
+```bash
+npx hardhat node
+```
+
+Buka terminal kedua lalu deploy kontrak:
 
 ```bash
 npx hardhat run scripts/deploy.js --network localhost
 ```
 
-Setelah deployment berhasil, salin alamat kontrak yang ditampilkan di terminal.
+*(Opsional)* Jalankan simulasi interaksi melalui CLI:
 
-### 6. Periksa konfigurasi frontend
-
-Buka `frontend/contract.js` dan pastikan:
-
-- `contractAddress` berisi alamat hasil deployment terbaru.
-- `contractABI` berisi ABI dari hasil kompilasi smart contract yang digunakan.
-
-ABI dapat diambil dari file:
-
-```text
-artifacts/contracts/RoyaltyHakCipta.sol/RoyaltyHakCipta.json
+```bash
+npx hardhat run scripts/interaksi.js --network localhost
 ```
 
-Salin bagian `abi` dari artifact tersebut ke konfigurasi `contract.js` sesuai format file yang sudah ada.
+### 4. Menjalankan Streamlit DApp (Sepolia)
 
-### 7. Atur MetaMask
+1. Install dependency Python:
 
-Tambahkan jaringan lokal Hardhat di MetaMask dengan konfigurasi berikut:
+```bash
+pip install -r streamlit-app/requirements.txt
+```
 
-| Pengaturan | Nilai |
-|---|---|
-| Network name | Hardhat Local |
-| RPC URL | `http://127.0.0.1:8545` |
-| Chain ID | `31337` |
-| Currency symbol | `ETH` |
+2. Salin contoh konfigurasi secrets dan isi RPC Sepolia serta alamat kontrak:
 
-Import salah satu akun pengujian menggunakan private key yang ditampilkan oleh terminal `npx hardhat node`. Pastikan jaringan Hardhat Local dipilih ketika aplikasi digunakan.
+```bash
+cp streamlit-app/.streamlit/secrets.toml.example streamlit-app/.streamlit/secrets.toml
+```
 
-### 8. Jalankan frontend
+Isi file `streamlit-app/.streamlit/secrets.toml`:
 
-Di Visual Studio Code:
+```toml
+SEPOLIA_RPC_URL = "https://eth-sepolia.g.alchemy.com/v2/API_KEY_ANDA"
+CONTRACT_ADDRESS = "0x794Abd909479ABB7628b77D0ae1ee00aC9987dc0"
+```
 
-1. Buka folder `frontend`.
-2. Klik kanan `index.html`.
-3. Pilih **Open with Live Server**.
-4. Browser akan membuka aplikasi RoyaltyChain.
-5. Klik **Hubungkan Wallet** dan setujui koneksi MetaMask.
+3. Jalankan aplikasi Streamlit:
 
-Pastikan node Hardhat masih berjalan dan alamat kontrak di `contract.js` sesuai dengan deployment yang aktif.
+```bash
+streamlit run streamlit-app/app.py
+```
+
+Aplikasi dapat dibuka di `http://localhost:8501`.
+
+### 5. Menjalankan Frontend Web Statis
+
+1. Pastikan `contractAddress` dan `contractABI` di `frontend/contract.js` sesuai dengan kontrak hasil deployment terbaru (ABI dapat diambil dari `artifacts/contracts/RoyaltyHakCipta.sol/RoyaltyHakCipta.json`).
+2. Pastikan jaringan di `frontend/app.js` (`HARDHAT_CHAIN_ID`) sesuai jaringan target (default saat ini `11155111n` untuk **Sepolia**; ubah ke `31337n` jika memakai Hardhat Local).
+3. Buka `frontend/index.html` menggunakan **Live Server** di VS Code, lalu klik **Hubungkan Wallet**.
+
+### 6. Konfigurasi Jaringan di MetaMask
+
+| Pengaturan | Sepolia Testnet (Default) | Hardhat Local |
+|---|---|---|
+| Network name | Sepolia | Hardhat Local |
+| RPC URL | RPC Sepolia (Alchemy/Infura/dll.) | `http://127.0.0.1:8545` |
+| Chain ID | `11155111` | `31337` |
+| Currency symbol | `ETH` | `ETH` |
+
+## Pengujian & Audit Keamanan
+
+Jalankan seluruh unit test dan pengujian keamanan dengan Hardhat:
+
+```bash
+npx hardhat test
+```
+
+Cakupan file pengujian di folder `test/`:
+
+- `test/RoyaltyHakCipta.test.js` – pengujian fungsional utama (registrasi lagu, pencetakan NFT, pengaturan pihak, aktivasi streaming, setor royalti, dan distribusi royalti).
+- `test/tes2Royalty.js` – pengujian keamanan pola **Checks-Effects-Interactions (CEI)** dan **ReentrancyGuard** menggunakan kontrak simulasi serangan `contracts/attackRoyalty.sol` (`AttackerRoyalty`) pada `registerTrack` dan `distributeFunds`.
+- `test/audit-kelompok.js` – pengujian audit kelompok yang mendokumentasikan skenario celah kontrol akses (sebagai bahan evaluasi audit keamanan).
+
+Hasil analisis statis dan kompilasi keamanan juga tersimpan di:
+
+- `hasil_slither.txt` – laporan analisis statis Slither.
+- `hasil_smtchecker.txt` – log pemeriksaan SMTChecker saat kompilasi.
 
 ## Alur penggunaan aplikasi
 
-1. Hubungkan MetaMask ke jaringan Hardhat Local.
+1. Hubungkan MetaMask ke jaringan **Sepolia Testnet** (atau Hardhat Local jika dijalankan lokal).
 2. Isi form registrasi lagu dengan ID lagu, judul lagu, nama pencipta, dan alamat wallet pencipta.
 3. Klik **Daftarkan Lagu** dan konfirmasi transaksi di MetaMask.
 4. Pilih lagu pada bagian **Manajemen Royalti**.
-5. Tetapkan artis, label, dan platform menggunakan nama serta alamat wallet masing-masing.
+5. Tetapkan **Artis**, **Label**, dan **Platform** beserta alamat wallet masing-masing.
 6. Aktifkan streaming.
-7. Beralih ke akun wallet yang ditetapkan sebagai **Platform**, lalu setorkan sejumlah ETH sebagai royalti.
-8. Beralih ke akun wallet yang ditetapkan sebagai **Label**, lalu klik **Distribusikan**.
-9. Periksa saldo, hasil pembagian, status, dan riwayat aktivitas.
+7. Beralih ke akun wallet **Platform**, lalu setorkan sejumlah ETH sebagai royalti.
+8. Beralih ke akun wallet **Label**, lalu klik **Distribusikan**.
+9. Periksa saldo, hasil pembagian, status, riwayat aktivitas, serta receipt/event Transfer NFT (pada Streamlit DApp).
 
 ## Aturan pembagian royalti
 
@@ -164,45 +209,40 @@ Smart contract membagi saldo royalti dengan komposisi berikut:
 |---|---:|
 | Pencipta | 50% |
 | Artis | 30% |
-| Label | 20% |
+| Label | 20% (termasuk sisa pembulatan wei) |
 | **Total** | **100%** |
 
 Contoh: jika saldo yang didistribusikan sebesar `1 ETH`, pencipta menerima `0.5 ETH`, artis menerima `0.3 ETH`, dan label menerima `0.2 ETH`.
 
 ## Status lagu
 
-Status yang digunakan smart contract adalah:
-
 | Nilai enum | Status di aplikasi | Keterangan |
 |---:|---|---|
-| 0 | Terdaftar | Lagu berhasil didaftarkan. |
-| 1 | Streaming aktif | Streaming lagu telah diaktifkan. |
-| 2 | Royalti terkumpul | Royalti telah disetorkan ke kontrak. |
-| 3 | Terdistribusi | Saldo royalti telah dibagikan. |
+| 0 | Terdaftar (`REGISTERED`) | Lagu berhasil didaftarkan dan NFT dicetak. |
+| 1 | Streaming aktif (`STREAMING_ACTIVE`) | Streaming lagu telah diaktifkan. |
+| 2 | Royalti terkumpul (`ROYALTY_COLLECTED`) | Royalti telah disetorkan ke kontrak oleh platform. |
+| 3 | Terdistribusi (`DISTRIBUTED`) | Saldo royalti telah dibagikan oleh label. |
 
-## Catatan penting dan batasan versi saat ini
+## Catatan penting & batasan versi saat ini
 
-- Project ini menggunakan **blockchain lokal Hardhat**, bukan jaringan blockchain publik.
-- ETH yang digunakan merupakan ETH pengujian pada jaringan lokal, bukan aset sungguhan.
-- Setiap kali proses `npx hardhat node` dihentikan dan dijalankan ulang, keadaan blockchain lokal dapat kembali ke awal. Kontrak perlu di-deploy ulang dan alamat di `frontend/contract.js` perlu diperbarui.
-- NFT saat registrasi dicetak kepada wallet yang memanggil fungsi registrasi (`msg.sender`). Alamat pencipta yang dimasukkan disimpan sebagai data pihak pencipta, tetapi bukan otomatis penerima NFT.
-- Hanya wallet Platform yang ditetapkan yang dapat memanggil fungsi penyetoran royalti.
-- Hanya wallet Label yang ditetapkan yang dapat memanggil fungsi distribusi royalti.
-- Distribusi masih dipicu secara manual dari frontend. Penjadwalan bulanan, backend scheduler, dan otomasi distribusi belum tersedia pada versi ini.
-- Data riwayat aktivitas disimpan melalui struktur `History` pada smart contract. Struktur tersebut bukan Solidity event (`emit`).
-- Project ini merupakan prototipe pembelajaran dan belum diaudit untuk penggunaan produksi. Pengaturan hak akses pada fungsi penetapan pihak dan aktivasi streaming masih perlu diperketat sebelum digunakan pada jaringan publik.
+- ETH pada jaringan Sepolia dan Hardhat Local merupakan ETH pengujian, bukan aset bernilai riil.
+- NFT saat registrasi dicetak kepada pemanggil fungsi registrasi (`msg.sender`), sedangkan alamat pencipta disimpan di struktur `Participants`.
+- `registerTrack` dan `distributeFunds` sudah menerapkan pola **CEI** dan modifier `nonReentrant`.
+- Hanya wallet **Platform** yang dapat memanggil `addRoyalty`, dan hanya wallet **Label** yang dapat memanggil `distributeFunds`.
+- Distribusi royalti masih dipicu secara manual; penjadwalan otomatis belum tersedia.
+- Riwayat aktivitas dicatat melalui array struct `History` pada storage kontrak (bukan custom Solidity event, meskipun transfer NFT tetap memancarkan event `Transfer` standar ERC-721).
+- Project ini merupakan prototipe pembelajaran. Seperti didokumentasikan pada `test/audit-kelompok.js`, kontrol akses pada fungsi `setArtist`, `setLabel`, `setPlatform`, dan `activateStreaming` masih perlu diperketat (misalnya dibatasi hanya untuk pemilik NFT / admin) sebelum digunakan di lingkungan produksi.
 
 ## Keamanan
 
-- **Jangan pernah mengunggah seed phrase atau private key pribadi ke GitHub.**
-- Private key bawaan Hardhat hanya untuk akun pengujian lokal dan tidak boleh digunakan untuk menyimpan aset sungguhan.
-- Jangan memasukkan private key ke dalam file frontend, source code, atau repository.
-- Pastikan file `.env`, `node_modules/`, `artifacts/`, dan `cache/` tidak ikut di-commit jika tidak diperlukan.
+- **Jangan pernah mengunggah seed phrase, private key, atau API key ke GitHub.**
+- Pastikan `.env` dan `**/.streamlit/secrets.toml` tetap tercantum di `.gitignore` dan tidak ikut ter-commit.
+- Private key bawaan Hardhat hanya untuk pengujian lokal dan tidak boleh digunakan untuk menyimpan aset sungguhan.
 
 ## Kontribusi
 
-Untuk kerja kelompok, anggota dapat melakukan fork atau clone repository, membuat branch untuk perubahan masing-masing, lalu mengajukan Pull Request. Sebelum menguji fitur blockchain, setiap anggota perlu menjalankan node Hardhat lokal dan melakukan deployment pada komputernya sendiri.
+Anggota tim dapat melakukan clone/fork repository, membuat branch terpisah untuk setiap perubahan, menjalankan `npx hardhat test` sebelum mengajukan Pull Request, dan memastikan tidak ada file rahasia yang ter-commit.
 
 ## Lisensi
 
-Lisensi belum ditentukan. Tambahkan file `LICENSE` apabila project akan didistribusikan dengan ketentuan lisensi tertentu.
+Smart contract menggunakan lisensi `MIT` (sesuai SPDX header pada file Solidity). Tambahkan file `LICENSE` di root repository apabila project akan didistribusikan secara publik dengan ketentuan lisensi penuh.
