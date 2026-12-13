@@ -1159,7 +1159,8 @@ with st.expander("🧾 Pemeriksa Receipt & Event Transfer NFT (Web3.py · Sepoli
                         }
                     )
                 except Exception as exc:
-                    st.error(f"Gagal mengambil receipt: {exc}")
+                    safe_err = str(exc).replace(rpc_url, "[RPC_URL]")
+                    st.error(f"Gagal mengambil receipt: {safe_err}")
 
     with col2:
         st.subheader("Event Transfer NFT (ERC-721)")
@@ -1170,8 +1171,58 @@ with st.expander("🧾 Pemeriksa Receipt & Event Transfer NFT (Web3.py · Sepoli
             try:
                 curr = w3.eth.block_number
                 from_block = max(0, curr - int(lookback))
-                logs = contract.events.Transfer.get_logs(from_block=from_block, to_block=curr)
+                logs = []
+                used_fallback = False
+
+                try:
+                    logs = contract.events.Transfer.get_logs(
+                        from_block=from_block, to_block=curr
+                    )
+                except Exception:
+                    # Fallback ke PublicNode jika RPC utama membatasi rentang eth_getLogs (mis. Alchemy Free 10 blok)
+                    try:
+                        pn_w3 = Web3(
+                            Web3.HTTPProvider("https://ethereum-sepolia-rpc.publicnode.com")
+                        )
+                        pn_contract = pn_w3.eth.contract(address=contract_address, abi=abi)
+                        logs = pn_contract.events.Transfer.get_logs(
+                            from_block=from_block, to_block=curr
+                        )
+                        used_fallback = True
+                    except Exception:
+                        logs = []
+
+                # Jika rentang terbaru kosong atau terpotong pruning, baca event Transfer 1-blok
+                # tepat pada blok pencetakan tiap track yang sudah terdaftar.
+                if not logs and initial_tracks:
+                    mint_logs = []
+                    for trk in initial_tracks:
+                        hist = trk.get("history") or []
+                        if not hist:
+                            continue
+                        target_ts = int(hist[0]["timestamp"])
+                        lo, hi = 0, curr
+                        # Estimasi jendela pencarian sekitar 30.000 blok terakhir agar cepat
+                        if curr > 30000:
+                            lo = curr - 30000
+                        while lo < hi:
+                            mid = (lo + hi) // 2
+                            if w3.eth.get_block(mid)["timestamp"] < target_ts:
+                                lo = mid + 1
+                            else:
+                                hi = mid
+                        b_lo = max(0, lo - 1)
+                        b_hi = min(curr, lo + 1)
+                        mint_logs.extend(
+                            contract.events.Transfer.get_logs(
+                                from_block=b_lo, to_block=b_hi
+                            )
+                        )
+                    logs = mint_logs
+
                 if logs:
+                    if used_fallback:
+                        st.caption("Event dimuat melalui fallback RPC Sepolia (PublicNode).")
                     st.dataframe(
                         [
                             {
@@ -1179,7 +1230,7 @@ with st.expander("🧾 Pemeriksa Receipt & Event Transfer NFT (Web3.py · Sepoli
                                 "Token ID": ev["args"]["tokenId"],
                                 "From": ev["args"]["from"],
                                 "To": ev["args"]["to"],
-                                "Tx Hash": ev["transactionHash"].hex(),
+                                "Tx Hash": "0x" + ev["transactionHash"].hex().lstrip("0x"),
                             }
                             for ev in logs
                         ],
@@ -1189,4 +1240,5 @@ with st.expander("🧾 Pemeriksa Receipt & Event Transfer NFT (Web3.py · Sepoli
                 else:
                     st.info(f"Belum ada event Transfer antara blok {from_block} hingga {curr}.")
             except Exception as exc:
-                st.error(f"Gagal membaca event: {exc}")
+                safe_err = str(exc).replace(rpc_url, "[RPC_URL]")
+                st.error(f"Gagal membaca event: {safe_err}")
