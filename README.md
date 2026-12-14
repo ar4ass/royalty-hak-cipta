@@ -243,6 +243,17 @@ Contoh: jika saldo yang didistribusikan sebesar `1 ETH`, pencipta menerima `0.5 
 
 Anggota tim dapat melakukan clone/fork repository, membuat branch terpisah untuk setiap perubahan, menjalankan `npx hardhat test` sebelum mengajukan Pull Request, dan memastikan tidak ada file rahasia yang ter-commit.
 
+## Tim Pengembang 
+
+- **Lutfiyah** (`2530801060`) – Smart Contract
+- **Ahmad Ardisela** (`2530801065`) – Integrasi Web3 & Deployment Cloud
+- **Ananda Rasya Moppang Doli Harahap** (`2530801072`) – Frontend
+
+## Tautan Deployment Online
+
+- **Aplikasi Streamlit (Sepolia):** https://royalty-hak-cipta-7crb.streamlit.app/
+- **Kontrak Sepolia:** `0x954dcAFAd407c4c69Bb6Cc1693Ec75d6a8eCa492`
+
 ## Lisensi
 
 Smart contract menggunakan lisensi `MIT` (sesuai SPDX header pada file Solidity). Tambahkan file `LICENSE` di root repository apabila project akan didistribusikan secara publik dengan ketentuan lisensi penuh.
