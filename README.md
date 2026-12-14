@@ -18,7 +18,7 @@ RoyaltyChain adalah prototipe DApp berbasis blockchain Ethereum untuk mencatat d
 
 - **Solidity `0.8.28` (`cancun`)** – bahasa pemrograman smart contract.
 - **Hardhat** – kompilasi, pengujian, deployment, dan node blockchain lokal.
-- **OpenZeppelin Contracts v5 (`ERC721`, `ReentrancyGuard`)** – standar NFT dan proteksi reentrancy.
+- **OpenZeppelin Contracts v5 (`ERC721`, `ReentrancyGuard`, `Ownable`)** – standar NFT, proteksi reentrancy, dan kontrol kepemilikan kontrak.
 - **Ethereum Sepolia Testnet** – jaringan testnet publik (Chain ID `11155111`).
 - **Streamlit & Web3.py** – antarmuka DApp Python sekaligus pembacaan data/event on-chain dari sisi server.
 - **Ethers.js v6 & MetaMask** – koneksi wallet dan penandatanganan transaksi dari browser.
@@ -104,7 +104,7 @@ npx hardhat run scripts/deploy.js --network sepolia
 ```
 
 > Alamat kontrak Sepolia yang terkonfigurasi saat ini di `frontend/contract.js`:
-> `0x794Abd909479ABB7628b77D0ae1ee00aC9987dc0`
+> `0xBF3579661a7f02D2CEff3500f5943537c2b35994`
 
 #### Opsi B – Deploy ke Hardhat Local
 
@@ -144,7 +144,7 @@ Isi file `streamlit-app/.streamlit/secrets.toml`:
 
 ```toml
 SEPOLIA_RPC_URL = "https://eth-sepolia.g.alchemy.com/v2/API_KEY_ANDA"
-CONTRACT_ADDRESS = "0x794Abd909479ABB7628b77D0ae1ee00aC9987dc0"
+CONTRACT_ADDRESS = "0xBF3579661a7f02D2CEff3500f5943537c2b35994"
 ```
 
 3. Jalankan aplikasi Streamlit:
@@ -182,7 +182,7 @@ Cakupan file pengujian di folder `test/`:
 
 - `test/RoyaltyHakCipta.test.js` : pengujian fungsional utama (registrasi lagu, pencetakan NFT, pengaturan pihak, aktivasi streaming, setor royalti, dan distribusi royalti).
 - `test/tes2Royalty.js` : pengujian keamanan pola **Checks-Effects-Interactions (CEI)** dan **ReentrancyGuard** menggunakan kontrak simulasi serangan `contracts/attackRoyalty.sol` (`AttackerRoyalty`) pada `registerTrack` dan `distributeFunds`.
-- `test/audit-kelompok.js` : pengujian audit kelompok yang mendokumentasikan skenario celah kontrol akses (sebagai bahan evaluasi audit keamanan).
+- `test/audit-kelompok.js` : pengujian verifikasi perbaikan audit keamanan kelompok (`A1/A2/E1/S3`, `D2`, `D3`, `E3`, dan `F2`).
 
 Hasil analisis statis dan kompilasi keamanan juga tersimpan di:
 
@@ -226,12 +226,12 @@ Contoh: jika saldo yang didistribusikan sebesar `1 ETH`, pencipta menerima `0.5 
 ## Catatan penting & batasan versi saat ini
 
 - ETH pada jaringan Sepolia dan Hardhat Local merupakan ETH pengujian, bukan aset bernilai riil.
-- NFT saat registrasi dicetak kepada pemanggil fungsi registrasi (`msg.sender`), sedangkan alamat pencipta disimpan di struktur `Participants`.
-- `registerTrack` dan `distributeFunds` sudah menerapkan pola **CEI** dan modifier `nonReentrant`.
-- Hanya wallet **Platform** yang dapat memanggil `addRoyalty`, dan hanya wallet **Label** yang dapat memanggil `distributeFunds`.
-- Distribusi royalti masih dipicu secara manual; penjadwalan otomatis belum tersedia.
-- Riwayat aktivitas dicatat melalui array struct `History` pada storage kontrak (bukan custom Solidity event, meskipun transfer NFT tetap memancarkan event `Transfer` standar ERC-721).
-- Project ini merupakan prototipe pembelajaran. Seperti didokumentasikan pada `test/audit-kelompok.js`, kontrol akses pada fungsi `setArtist`, `setLabel`, `setPlatform`, dan `activateStreaming` masih perlu diperketat (misalnya dibatasi hanya untuk pemilik NFT / admin) sebelum digunakan di lingkungan produksi.
+- NFT saat registrasi dicetak langsung kepada alamat pencipta (`_pencipta`) melalui `_safeMint(_pencipta, id)`.
+- `registerTrack` dan `distributeFunds` menerapkan pola **CEI** dan modifier `nonReentrant`.
+- Hak akses dibatasi melalui modifier `onlyTrackOwner` (`setArtist`, `setLabel`, `setPlatform`, `activateStreaming`), `onlyPlatform` (`addRoyalty`), dan `onlyLabel` (`distributeFunds`), disertai penguncian perubahan pihak terkait setelah status meninggalkan `REGISTERED`.
+- Distribusi royalti masih dipicu secara manual oleh akun **Label**; penjadwalan otomatis belum tersedia.
+- Riwayat aktivitas dicatat pada array struct `History` (dilengkapi fungsi paginasi `getHistoryCount()` dan `getHistoryPaginated()`), sekaligus memancarkan event standar ERC-721 `Transfer` dan lima *custom event* terindeks (`TrackRegistered`, `ParticipantUpdated`, `StreamingActivated`, `RoyaltyAdded`, dan `RoyaltyDistributed`).
+- Project ini merupakan prototipe pembelajaran yang seluruh temuan audit keamanannya (`A1/A2/E1/S3`, `D2`, `D3`, `E3`, `F2`) telah diperbaiki dan diverifikasi melalui 13 skenario pengujian Hardhat.
 
 ## Keamanan
 
@@ -252,7 +252,8 @@ Anggota tim dapat melakukan clone/fork repository, membuat branch terpisah untuk
 ## Tautan Deployment Online
 
 - **Aplikasi Streamlit (Sepolia):** https://royalty-hak-cipta-7crb.streamlit.app/
-- **Kontrak Sepolia:** `0x954dcAFAd407c4c69Bb6Cc1693Ec75d6a8eCa492`
+- **Kontrak Sepolia:** `0xBF3579661a7f02D2CEff3500f5943537c2b35994`
+- **Sepolia Etherscan:** https://sepolia.etherscan.io/address/0xBF3579661a7f02D2CEff3500f5943537c2b35994
 
 ## Lisensi
 
