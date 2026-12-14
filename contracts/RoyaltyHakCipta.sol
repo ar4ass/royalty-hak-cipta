@@ -4,10 +4,14 @@ pragma solidity ^0.8.28;
 
 import "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 
-contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
+contract RoyaltyHakCipta is ERC721, ReentrancyGuard, Ownable {
 
-    constructor() ERC721("Royalty Hak Cipta", "RHC") {}
+    constructor()
+        ERC721("Royalty Hak Cipta", "RHC")
+        Ownable(msg.sender)
+    {}
 
     // =========================
     // STATUS
@@ -71,6 +75,88 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     mapping(uint256 => History[]) public histories;
 
     // =========================
+    // EVENTS (D3)
+    // =========================
+
+    event TrackRegistered(
+        uint256 indexed trackId,
+        string songId,
+        string judulLagu,
+        address indexed pencipta
+    );
+
+    event ParticipantUpdated(
+        uint256 indexed trackId,
+        string peran,
+        string nama,
+        address indexed alamat
+    );
+
+    event StreamingActivated(
+        uint256 indexed trackId,
+        address indexed pelaku
+    );
+
+    event RoyaltyAdded(
+        uint256 indexed trackId,
+        address indexed platform,
+        uint256 amount
+    );
+
+    event RoyaltyDistributed(
+        uint256 indexed trackId,
+        address indexed label,
+        uint256 bagianPencipta,
+        uint256 bagianArtis,
+        uint256 bagianLabel
+    );
+
+    // =========================
+    // MODIFIERS (A1, A2, E1, S3)
+    // =========================
+
+    function _requireTrackExists(uint256 _trackId) internal view {
+        require(tracks[_trackId].trackId != 0, "Track tidak ditemukan");
+    }
+
+    function _requireTrackOwner(uint256 _trackId) internal view {
+        _requireTrackExists(_trackId);
+        require(ownerOf(_trackId) == msg.sender, "Hanya pemilik track yang berhak");
+    }
+
+    function _requirePlatform(uint256 _trackId) internal view {
+        _requireTrackExists(_trackId);
+        require(participants[_trackId].platform != address(0), "Platform belum diatur");
+        require(msg.sender == participants[_trackId].platform, "Hanya platform yang dapat menambahkan royalty");
+    }
+
+    function _requireLabel(uint256 _trackId) internal view {
+        _requireTrackExists(_trackId);
+        require(participants[_trackId].label != address(0), "Label belum diatur");
+        require(msg.sender == participants[_trackId].label, "Hanya label yang dapat mendistribusikan royalty");
+    }
+
+    modifier trackExists(uint256 _trackId) {
+        _requireTrackExists(_trackId);
+        _;
+    }
+
+    modifier onlyTrackOwner(uint256 _trackId) {
+        _requireTrackOwner(_trackId);
+        _;
+    }
+
+    modifier onlyPlatform(uint256 _trackId) {
+        _requirePlatform(_trackId);
+        _;
+    }
+
+    modifier onlyLabel(uint256 _trackId) {
+        _requireLabel(_trackId);
+        _;
+    }
+
+    // =========================
     // TOKENISASI NFT (ERC-721)
     // =========================
 
@@ -79,7 +165,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     }
 
     // =========================
-    // REGISTER LAGU (CEI + nonReentrant)
+    // REGISTER LAGU (CEI + nonReentrant + E3 Sync)
     // =========================
 
     function registerTrack(
@@ -133,22 +219,25 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             )
         );
 
-        // 3. INTERACTIONS
-        _safeMint(msg.sender, id);
+        emit TrackRegistered(id, _songId, _judulLagu, _pencipta);
+
+        // 3. INTERACTIONS (E3: NFT dicetak ke pemilik/pencipta)
+        _safeMint(_pencipta, id);
     }
 
     // =========================
-    // SET ARTIS
+    // SET ARTIS (onlyTrackOwner + D2 lock)
     // =========================
 
     function setArtist(
         uint256 _trackId,
         string memory _namaArtis,
         address _artis
-    ) external {
+    ) external onlyTrackOwner(_trackId) {
         require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
+            tracks[_trackId].status == Status.REGISTERED &&
+                tracks[_trackId].saldoRoyalty == 0,
+            "Pihak hanya dapat diubah saat status REGISTERED"
         );
 
         require(
@@ -170,20 +259,23 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
                 msg.sender
             )
         );
+
+        emit ParticipantUpdated(_trackId, "Artis", _namaArtis, _artis);
     }
 
     // =========================
-    // SET LABEL
+    // SET LABEL (onlyTrackOwner + D2 lock)
     // =========================
 
     function setLabel(
         uint256 _trackId,
         string memory _namaLabel,
         address _label
-    ) external {
+    ) external onlyTrackOwner(_trackId) {
         require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
+            tracks[_trackId].status == Status.REGISTERED &&
+                tracks[_trackId].saldoRoyalty == 0,
+            "Pihak hanya dapat diubah saat status REGISTERED"
         );
 
         require(
@@ -205,20 +297,23 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
                 msg.sender
             )
         );
+
+        emit ParticipantUpdated(_trackId, "Label", _namaLabel, _label);
     }
 
     // =========================
-    // SET PLATFORM
+    // SET PLATFORM (onlyTrackOwner + D2 lock)
     // =========================
 
     function setPlatform(
         uint256 _trackId,
         string memory _namaPlatform,
         address _platform
-    ) external {
+    ) external onlyTrackOwner(_trackId) {
         require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
+            tracks[_trackId].status == Status.REGISTERED &&
+                tracks[_trackId].saldoRoyalty == 0,
+            "Pihak hanya dapat diubah saat status REGISTERED"
         );
 
         require(
@@ -240,18 +335,28 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
                 msg.sender
             )
         );
+
+        emit ParticipantUpdated(_trackId, "Platform", _namaPlatform, _platform);
     }
 
     // =========================
-    // AKTIFKAN STREAMING
+    // AKTIFKAN STREAMING (onlyTrackOwner + D2)
     // =========================
 
     function activateStreaming(
         uint256 _trackId
-    ) external {
+    ) external onlyTrackOwner(_trackId) {
         require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
+            tracks[_trackId].status == Status.REGISTERED,
+            "Status track harus REGISTERED"
+        );
+
+        Participants storage p = participants[_trackId];
+        require(
+            p.artis != address(0) &&
+                p.label != address(0) &&
+                p.platform != address(0),
+            "Semua pihak terkait harus diatur terlebih dahulu"
         );
 
         tracks[_trackId].status = Status.STREAMING_ACTIVE;
@@ -263,28 +368,21 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
                 msg.sender
             )
         );
+
+        emit StreamingActivated(_trackId, msg.sender);
     }
 
     // =========================
-    // TAMBAH ROYALTY
+    // TAMBAH ROYALTY (onlyPlatform + D2)
     // =========================
 
     function addRoyalty(
         uint256 _trackId
-    ) external payable {
+    ) external payable onlyPlatform(_trackId) {
         require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
-        require(
-            participants[_trackId].platform != address(0),
-            "Platform belum diatur"
-        );
-
-        require(
-            msg.sender == participants[_trackId].platform,
-            "Hanya platform yang dapat menambahkan royalty"
+            tracks[_trackId].status == Status.STREAMING_ACTIVE ||
+                tracks[_trackId].status == Status.ROYALTY_COLLECTED,
+            "Streaming belum diaktifkan"
         );
 
         require(
@@ -302,29 +400,26 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
                 msg.sender
             )
         );
+
+        emit RoyaltyAdded(_trackId, msg.sender, msg.value);
     }
 
     // =========================
-    // DISTRIBUSI ROYALTY (CEI + nonReentrant)
+    // DISTRIBUSI ROYALTY (CEI + nonReentrant + onlyLabel + D2)
     // =========================
 
     function distributeFunds(
         uint256 _trackId
-    ) external nonReentrant {
+    ) external nonReentrant onlyLabel(_trackId) {
         // 1. CHECKS
         require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
+            tracks[_trackId].status == Status.ROYALTY_COLLECTED,
+            "Royalty belum terkumpul untuk didistribusikan"
         );
 
         address label = participants[_trackId].label;
         address pencipta = participants[_trackId].pencipta;
         address artis = participants[_trackId].artis;
-
-        require(
-            label != address(0),
-            "Label belum diatur"
-        );
 
         require(
             pencipta != address(0),
@@ -334,11 +429,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         require(
             artis != address(0),
             "Artis belum diatur"
-        );
-
-        require(
-            msg.sender == label,
-            "Hanya label yang dapat mendistribusikan royalty"
         );
 
         uint256 totalRoyalty = tracks[_trackId].saldoRoyalty;
@@ -368,6 +458,14 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
             )
         );
 
+        emit RoyaltyDistributed(
+            _trackId,
+            label,
+            bagianPencipta,
+            bagianArtis,
+            bagianLabel
+        );
+
         // 3. INTERACTIONS
         (bool success1, ) = payable(pencipta).call{
             value: bagianPencipta
@@ -394,6 +492,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (
             uint256,
             string memory,
@@ -405,11 +504,6 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
         )
     {
         Track storage track = tracks[_trackId];
-        require(
-            track.trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return (
             track.trackId,
             track.songId,
@@ -430,16 +524,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (
             string memory,
             address
         )
     {
-        require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return (
             participants[_trackId].namaPencipta,
             participants[_trackId].pencipta
@@ -455,16 +545,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (
             string memory,
             address
         )
     {
-        require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return (
             participants[_trackId].namaArtis,
             participants[_trackId].artis
@@ -480,16 +566,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (
             string memory,
             address
         )
     {
-        require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return (
             participants[_trackId].namaLabel,
             participants[_trackId].label
@@ -505,16 +587,12 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (
             string memory,
             address
         )
     {
-        require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return (
             participants[_trackId].namaPlatform,
             participants[_trackId].platform
@@ -530,17 +608,13 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (
             uint256 royaltyPencipta,
             uint256 royaltyArtis,
             uint256 royaltyLabel
         )
     {
-        require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return (
             totalRoyaltyPencipta[_trackId],
             totalRoyaltyArtis[_trackId],
@@ -549,7 +623,7 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     }
 
     // =========================
-    // HISTORY
+    // HISTORY & PAGINASI (F2)
     // =========================
 
     function getHistory(
@@ -557,13 +631,49 @@ contract RoyaltyHakCipta is ERC721, ReentrancyGuard {
     )
         external
         view
+        trackExists(_trackId)
         returns (History[] memory)
     {
-        require(
-            tracks[_trackId].trackId != 0,
-            "Track tidak ditemukan"
-        );
-
         return histories[_trackId];
+    }
+
+    function getHistoryCount(
+        uint256 _trackId
+    )
+        external
+        view
+        trackExists(_trackId)
+        returns (uint256)
+    {
+        return histories[_trackId].length;
+    }
+
+    function getHistoryPaginated(
+        uint256 _trackId,
+        uint256 _offset,
+        uint256 _limit
+    )
+        external
+        view
+        trackExists(_trackId)
+        returns (History[] memory)
+    {
+        History[] storage list = histories[_trackId];
+        uint256 total = list.length;
+        if (_offset >= total || _limit == 0) {
+            return new History[](0);
+        }
+
+        uint256 end = _offset + _limit;
+        if (end > total) {
+            end = total;
+        }
+
+        uint256 size = end - _offset;
+        History[] memory page = new History[](size);
+        for (uint256 i = 0; i < size; i++) {
+            page[i] = list[_offset + i];
+        }
+        return page;
     }
 }
