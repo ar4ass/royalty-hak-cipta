@@ -180,9 +180,9 @@ npx hardhat test
 
 Cakupan file pengujian di folder `test/`:
 
-- `test/RoyaltyHakCipta.test.js` – pengujian fungsional utama (registrasi lagu, pencetakan NFT, pengaturan pihak, aktivasi streaming, setor royalti, dan distribusi royalti).
-- `test/tes2Royalty.js` – pengujian keamanan pola **Checks-Effects-Interactions (CEI)** dan **ReentrancyGuard** menggunakan kontrak simulasi serangan `contracts/attackRoyalty.sol` (`AttackerRoyalty`) pada `registerTrack` dan `distributeFunds`.
-- `test/audit-kelompok.js` – pengujian audit kelompok yang mendokumentasikan skenario celah kontrol akses (sebagai bahan evaluasi audit keamanan).
+- `test/RoyaltyHakCipta.test.js` : pengujian fungsional utama (registrasi lagu, pencetakan NFT, pengaturan pihak, aktivasi streaming, setor royalti, dan distribusi royalti).
+- `test/tes2Royalty.js` : pengujian keamanan pola **Checks-Effects-Interactions (CEI)** dan **ReentrancyGuard** menggunakan kontrak simulasi serangan `contracts/attackRoyalty.sol` (`AttackerRoyalty`) pada `registerTrack` dan `distributeFunds`.
+- `test/audit-kelompok.js` : pengujian audit kelompok yang mendokumentasikan skenario celah kontrol akses (sebagai bahan evaluasi audit keamanan).
 
 Hasil analisis statis dan kompilasi keamanan juga tersimpan di:
 
